@@ -265,5 +265,6 @@ hl.bind(mainMod .. " + grave", hl.dsp.workspace.toggle_special("scratchpad"), { 
 hl.bind(mainMod .. " + ALT + S", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }), { description = "Move window to scratchpad" })
 hl.bind(mainMod .. " + SHIFT + grave", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }), { description = "Move window to scratchpad" })
 
--- Lid switch: hibernate when laptop lid closes
-hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("systemctl hibernate"), { locked = true, description = "Hibernate on lid close" })
+-- Lid switch: suspend when laptop lid closes
+hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("systemctl suspend"), { locked = true, description = "Suspend on lid close" })
+

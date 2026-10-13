@@ -1,5 +1,6 @@
 # 🌌 Dotfiles — Tokyo Night Hyprland Rice
 
+
 <p align="center">
   <img src="preview.png" alt="Desktop Rice Preview" width="100%" />
 </p>
