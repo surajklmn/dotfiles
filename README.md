@@ -81,11 +81,11 @@ A clean, minimalist **Rosé Pine** desktop setup on **CachyOS / Arch Linux**, po
 | `Alt + Print` | Region Screenshot |
 | `Super + Print` | Color Picker (`hyprpicker`) |
 | `Super + Ctrl + Print` | Select a region and copy English text with Tesseract |
-| `Super + R` | Start or stop recording the focused display without audio |
+| `Super + R` | Choose audio and record the focused display, or stop and save |
 | `Super + Shift + R` | Convert the last 12 seconds of the newest recording to GIF |
 | `Super + Ctrl + R` | Open the recordings folder |
 
-In Satty, press `Enter` to copy and close, `Ctrl + S` to save and close, or `Escape` to cancel. Screenshots go to `~/Pictures/Screenshots`. Silent H.264 recordings go to `~/Videos/Recordings`. The OCR shortcut keeps images in memory and leaves the clipboard alone when no text is found.
+In Satty, press `Enter` to copy and close, `Ctrl + S` to save and close, or `Escape` to cancel. Screenshots go to `~/Pictures/Screenshots`. Choose video only, desktop audio, microphone or both at each start. Press `Escape` to cancel the menu. H.264 recordings go to `~/Videos/Recordings`. The OCR shortcut keeps images in memory and leaves the clipboard alone when no text is found.
 
 ---
 

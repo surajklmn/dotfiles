@@ -104,7 +104,9 @@ SCREENSHOTS
   SUPER + Print ............... Color picker (hyprpicker)
   SUPER + SHIFT + Print ....... Open ~/Pictures/Screenshots
   SUPER + CTRL + Print ........ Copy English text from a region (OCR)
-  SUPER + R ................... Start/stop silent recording of focused monitor
+  SUPER + R ................... Choose recording audio or stop and save
+                                Video only / desktop / microphone / both
+                                Escape cancels before recording starts
   SUPER + SHIFT + R ........... Make a GIF from the last 12 seconds
   SUPER + CTRL + R ............ Open ~/Videos/Recordings
   SUPER + CTRL + V ............ Clipboard history, including copied images

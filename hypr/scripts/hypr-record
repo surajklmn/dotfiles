@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Toggle a silent MP4 of the monitor focused at the start of recording."""
+"""Choose audio for a focused-monitor MP4, or stop a running recording."""
 import fcntl
 import json
 import os
@@ -13,6 +13,13 @@ from datetime import datetime
 
 DESTINATION = Path.home() / "Videos/Recordings"
 FPS = 60
+# A single -a argument with a pipe mixes both devices into one playback track.
+AUDIO_MODES = {
+    "Video only": None,
+    "Desktop audio only": "default_output",
+    "Microphone only": "default_input",
+    "Desktop audio + microphone": "default_output|default_input",
+}
 
 
 def notify(title, body=""):
@@ -31,7 +38,18 @@ def focused_monitor():
     raise RuntimeError("No focused monitor")
 
 
-def wait_with_indicator(recorder, control, monitor):
+def choose_audio():
+    result = subprocess.run(["noctalia", "dmenu", "-p", "Recording audio"],
+                            input="\n".join(AUDIO_MODES) + "\n", text=True, capture_output=True)
+    if result.returncode and result.stderr.strip():
+        print(result.stderr.strip(), file=sys.stderr)
+        notify("Could not open the recording menu", "Check that Noctalia is running.")
+    choice = result.stdout.strip()
+    # Escape, an empty selection or arbitrary typed text must never start capture.
+    return choice if result.returncode == 0 and choice in AUDIO_MODES else None
+
+
+def wait_with_indicator(recorder, control, monitor, mode):
     """Publish a tray item only during capture. The hotkey also works without a tray."""
     try:
         import gi
@@ -43,8 +61,11 @@ def wait_with_indicator(recorder, control, monitor):
         icons = Path(__file__).resolve().parent.parent / "icons"
         item = App.Indicator.new_with_path("hypr-record", "rose-pine-recording",
                                           App.IndicatorCategory.APPLICATION_STATUS, str(icons))
-        item.set_title(f"Recording {monitor} without audio")
+        item.set_title(f"Recording {monitor} · {mode}")
         menu = Gtk.Menu()
+        info = Gtk.MenuItem(label=mode)
+        info.set_sensitive(False)
+        menu.append(info)
         stop = Gtk.MenuItem(label=f"Stop and save  ·  {monitor}")
         stop.connect("activate", lambda *_: subprocess.Popen([*control, "stop"],
                                                               stdout=subprocess.DEVNULL))
@@ -88,18 +109,23 @@ def toggle(runtime):
             return 0
 
         monitor = focused_monitor()
+        mode = choose_audio()
+        if mode is None:
+            return 0
+        source = AUDIO_MODES[mode]
+        audio_args = ["-a", source, "-ac", "aac"] if source else []
+        time.sleep(0.18)  # Let the launcher fade out before the first frame.
         DESTINATION.mkdir(parents=True, exist_ok=True, mode=0o700)
         output = DESTINATION / datetime.now().strftime("Recording_%Y-%m-%d_%H-%M-%S-%f.mp4")
-        # Omitting -a keeps both the microphone and desktop audio out.
         command = ["gpu-screen-recorder", "-w", monitor, "-f", str(FPS), "-k", "h264",
-                   "-fallback-cpu-encoding", "yes", *control[1:], "-o", str(output)]
+                   "-fallback-cpu-encoding", "yes", *audio_args, *control[1:], "-o", str(output)]
         with subprocess.Popen(command) as recorder:
             # Never leave an unannounced recording running without a usable stop control.
             try:
                 deadline = time.monotonic() + 10
                 while recorder.poll() is None:
                     if running():
-                        notify("Recording " + monitor + " without audio", "Super+R to stop")
+                        notify(f"Recording {monitor} · {mode}", "Super+R to stop")
                         break
                     if time.monotonic() >= deadline:
                         raise RuntimeError("Recorder control did not start")
@@ -111,16 +137,19 @@ def toggle(runtime):
                 except subprocess.TimeoutExpired:
                     recorder.kill()
                 raise
-            code = wait_with_indicator(recorder, control, monitor) if recorder.poll() is None else recorder.returncode
+            code = recorder.poll()
+            if code is None:
+                code = wait_with_indicator(recorder, control, monitor, mode)
 
         if not output.exists() or output.stat().st_size == 0:
             output.unlink(missing_ok=True)
-            notify("Recording failed", "Check GPU Screen Recorder and monitor access.")
+            notify("Recording failed", "Check monitor access and the selected audio devices.")
             return 1
         # Keep any nonempty partial recording for recovery.
         streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type",
                                   "-of", "csv=p=0", str(output)], capture_output=True, timeout=15)
-        if code or streams.returncode or streams.stdout.strip() != b"video":
+        expected = [b"audio", b"video"] if source else [b"video"]
+        if code or streams.returncode or sorted(streams.stdout.splitlines()) != expected:
             notify("Check recording in Videos/Recordings", output.name)
             return 1
         notify("Saved to Videos/Recordings", output.name)

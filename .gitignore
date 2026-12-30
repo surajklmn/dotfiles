@@ -2,3 +2,6 @@
 noctalia/*.log
 noctalia/*.json
 noctalia/thumbnails/
+
+# Brave generates this file when loading an unpacked theme.
+/brave/rose-pine/Cached Theme.pak

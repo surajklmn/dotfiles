@@ -244,7 +244,7 @@ hl.bind("CONTROL + SHIFT + Print", hl.dsp.exec_cmd("sleep 3 && " .. desktopShot)
 hl.bind("ALT + SHIFT + Print", hl.dsp.exec_cmd(regionPipe("hypr-copy-region")), { description = "Copy region without editing" })
 hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd(FILE_MANAGER .. " ~/Pictures/Screenshots"), { description = "Open screenshots folder" })
 hl.bind(mainMod .. " + CONTROL + Print", hl.dsp.exec_cmd(regionPipe("hypr-ocr")), { description = "Copy English text from region" })
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(scriptDir .. "hypr-record"), { description = "Start or stop silent monitor recording" })
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(scriptDir .. "hypr-record"), { description = "Choose recording audio or stop and save" })
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(scriptDir .. "hypr-gif"), { description = "Make GIF from last recording" })
 hl.bind(mainMod .. " + CONTROL + R", hl.dsp.exec_cmd(FILE_MANAGER .. " ~/Videos/Recordings"), { description = "Open recordings folder" })
 

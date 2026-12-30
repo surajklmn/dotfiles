@@ -45,7 +45,7 @@ sudo pacman -S --needed tesseract tesseract-data-eng
 | Shortcut | What to check |
 | --- | --- |
 | `Super + Ctrl + Print` | Select some English text and paste it in an editor. Cancel a second selection and verify that the previous clipboard survives. |
-| `Super + R` | Wait for the start notification, then press again to stop. Check the timestamped MP4 in `~/Videos/Recordings`. The selected monitor is fixed when recording starts. |
+| `Super + R` | Choose audio, wait for the start notification, then press again to stop. Escape cancels the menu. Check the timestamped MP4 in `~/Videos/Recordings`. The selected monitor is fixed when recording starts. |
 | `Alt + Print` | Select a region in Noctalia, annotate in Satty and press `Enter` to copy or `Ctrl + S` to save. |
 | `Super + Shift + R` | Convert the end of the latest capture to a looping GIF, up to 12 seconds at 15 fps with a maximum width of 960 px. |
 | `Super + Ctrl + R` | Open the recordings folder in Dolphin. |
@@ -53,7 +53,7 @@ sudo pacman -S --needed tesseract tesseract-data-eng
 
 A rose recording icon appears in Noctalia’s tray via Ayatana AppIndicator while the recorder runs. Use its **Stop and save** menu item or press `Super + R` again. If the tray is unavailable, the shortcut still works. For a different clip or length, run `~/.config/hypr/scripts/hypr-gif --seconds 6 /path/to/clip.mp4`. Conversion uses FFmpeg locally and keeps the original video.
 
-OCR passes a PNG to Tesseract through standard input. Text follows the normal clipboard history settings. The helper never puts recognized text in notifications. GPU Screen Recorder uses a dedicated control socket in `$XDG_RUNTIME_DIR/hypr-record`. It records video only at up to 60 fps. Stop before logging out. For diagnostics, run `~/.config/hypr/scripts/hypr-record` from a terminal and use `Super + R` to stop.
+OCR passes a PNG to Tesseract through standard input. Text follows the normal clipboard history settings. The helper never puts recognized text in notifications. GPU Screen Recorder uses a dedicated control socket in `$XDG_RUNTIME_DIR/hypr-record`. It records at up to 60 fps. Each start offers **Video only** first, then desktop audio, microphone or both. Audio uses the default output and input. Choosing both mixes them into one AAC track. The helper leaves mute settings alone. Stop before logging out. For diagnostics, run `~/.config/hypr/scripts/hypr-record` from a terminal and use `Super + R` to stop.
 
 ## Optional CachyOS boot colors
 
