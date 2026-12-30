@@ -1,11 +1,16 @@
--- Window decorations: square geometry, flat unblurred surfaces, 2px gradient borders
+-- Window decorations: subtle rounding, flat unblurred surfaces, 2px gradient borders
+
+local normal = { gaps_in = 4, gaps_out = 6, border_size = 2 }
+local compact = { gaps_in = 0, gaps_out = 0, border_size = 1 }
+local gapless = false
 
 hl.config({
     general = {
-        gaps_in = 4,
-        gaps_out = 6,
-        border_size = 2,
-        resize_on_border = false,
+        gaps_in = normal.gaps_in,
+        gaps_out = normal.gaps_out,
+        border_size = normal.border_size,
+        resize_on_border = true,
+        extend_border_grab_area = 3,
         allow_tearing = false,
         layout = "dwindle",
         col = {
@@ -28,19 +33,19 @@ hl.config({
             height = 22,
             gaps_in = 5,
             gaps_out = 0,
-            text_color = "rgb(ffffff)",
-            text_color_inactive = "rgba(ffffff90)",
+            text_color = THEME_GROUP_TEXT,
+            text_color_inactive = THEME_GROUP_TEXT_INACTIVE,
             col = {
-                active = "rgba(00000040)",
-                inactive = "rgba(00000020)",
+                active = THEME_GROUP_ACTIVE,
+                inactive = THEME_GROUP_INACTIVE,
             },
             gradients = true,
-            gradient_rounding = 0,
+            gradient_rounding = 6,
             gradient_round_only_edges = false,
         },
     },
     decoration = {
-        rounding = 2,
+        rounding = 10,
         shadow = {
             enabled = false,
         },
@@ -49,3 +54,12 @@ hl.config({
         },
     },
 })
+
+
+-- Reset together with the normal spacing on config reload, without a cache file.
+local function toggle_gaps()
+    gapless = not gapless
+    hl.config({ general = gapless and compact or normal })
+end
+
+return { toggle_gaps = toggle_gaps }

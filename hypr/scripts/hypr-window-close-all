@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Close all open windows across all workspaces and return to workspace 1
 
+# A stray Ctrl+Alt+Delete should never close the session's windows.
+choice=$(printf '%s\n' 'Cancel' 'Close all windows' | noctalia dmenu -p 'All workspaces') || exit 0
+[[ "$choice" == "Close all windows" ]] || exit 0
+
 hyprctl clients -j | jq -r '.[].address // empty' | while read -r addr; do
     if [[ -n "$addr" ]]; then
         hyprctl dispatch closewindow "address:$addr" >/dev/null 2>&1

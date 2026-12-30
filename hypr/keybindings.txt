@@ -5,14 +5,14 @@
 
 WINDOW MANAGEMENT
   SUPER + Q / W ............... Close active window
-  CTRL + ALT + Delete ......... Close ALL windows (+ return to workspace 1)
+  CTRL + ALT + Delete ......... Confirm closing all windows, then return to workspace 1
   SUPER + T ................... Toggle floating / tiled
   SUPER + F ................... Fullscreen toggle
   SUPER + ALT + F ............. Maximize full-width toggle
   SUPER + CTRL + F ............ Tiled fullscreen (fullscreenstate 0 2)
   SUPER + J ................... Toggle horizontal / vertical split (dwindle)
   SUPER + P ................... Pseudo-tile window
-  SUPER + O ................... Pop window out (1300x900 floating & pinned)
+  SUPER + O ................... Pin / unpin (tiled windows pop out up to 1300x900)
   SUPER + L ................... Toggle workspace layout (dwindle / scrolling)
 
 FOCUS & NAVIGATION
@@ -32,6 +32,7 @@ WINDOW RESIZING
   (Add ALT for small 25px steps, CTRL for big 300px steps)
   SUPER + Left-Click + Drag ... Move window
   SUPER + Right-Click + Drag .. Resize window
+  Drag a window border ........ Resize without a modifier
 
 WINDOW GROUPING (TABS)
   SUPER + G ................... Toggle window grouping
@@ -56,10 +57,10 @@ WORKSPACES & SCRATCHPAD
 
 LAUNCHING APPLICATIONS
   SUPER + Return .............. Terminal (kitty)
-  SUPER + SHIFT + Return ...... Browser (firefox)
+  SUPER + SHIFT + Return ...... Browser (Brave Origin Nightly)
   SUPER + E / SUPER+SHIFT+F ... File manager (dolphin)
-  SUPER + SHIFT + B ........... Browser (firefox)
-  SUPER + SHIFT + ALT + B ..... Browser private window
+  SUPER + SHIFT + B ........... Browser (Brave Origin Nightly)
+  SUPER + SHIFT + ALT + B ..... Brave private window
   SUPER + SHIFT + N ........... Text editor (gnome-text-editor)
   SUPER + SHIFT + M ........... Music (YouTube Music)
   SUPER + SHIFT + Y ........... YouTube
@@ -91,31 +92,49 @@ SYSTEM, SHELL & PANELS (SUPER + CTRL)
   SUPER + CTRL + E ............ Emoji picker
   SUPER + CTRL + L ............ Lock screen immediately
 
-SCREENSHOTS & RECORDING
-  Print ....................... Fullscreen screenshot
-  ALT + Print ................. Region screenshot
+SCREENSHOTS
+  Print ....................... Focused monitor in Satty
+  SHIFT + Print ............... All monitors in Satty
+  CTRL + Print ................ Active window in Satty
+  CTRL + SHIFT + Print ........ All monitors in Satty after 3 seconds
+  ALT + Print ................. Region in Satty
+  SUPER + CTRL + C ............ Region in Satty
+  ALT + SHIFT + Print ......... Copy region directly, no editor or file
   SUPER + Print ............... Color picker (hyprpicker)
-  SUPER + CTRL + C ............ Screenshot region
+  SUPER + SHIFT + Print ....... Open ~/Pictures/Screenshots
+  SUPER + CTRL + V ............ Clipboard history, including copied images
+
+SATTY
+  Enter / CTRL + C ............ Copy image and close
+  CTRL + S .................... Save PNG to Screenshots and close
+  CTRL + SHIFT + S ............ Save As
+  Escape ...................... Cancel (leave active tool first if needed)
+  CTRL + Enter ................ Finish typing text
+  CTRL + Z / CTRL + Y ......... Undo / redo
+  1 2 3 4 5 ................... Pointer, crop, brush, line, arrow
+  6 7 8 9 0 ................... Rectangle, ellipse, text, marker, blur
+  H / SHIFT + X ............... Highlight block / blackout
 
 NOTIFICATIONS
-  SUPER + , ................... Dismiss active notification
-  SUPER + SHIFT + , ........... Dismiss all notifications
+  SUPER + , ................... Dismiss active notifications
+  SUPER + SHIFT + , ........... Clear notification history
   SUPER + CTRL + , ............ Toggle Do Not Disturb (silence notifications)
   SUPER + ALT + , ............. Invoke default action of latest notification
 
 STYLE & HARDWARE TOGGLES
-  Lid Close ................... Hibernate system
+  Lid Close ................... Suspend system
   SUPER + Backspace ........... Toggle window opacity (85% translucent / 100% solid)
-  SUPER + SHIFT + Backspace ... Toggle window gaps (5/10/2 default vs 0/0/1 gapless)
+  SUPER + SHIFT + Backspace ... Toggle window gaps (4/6/2 default vs 0/0/1 gapless)
   SUPER + CTRL + I ............ Toggle caffeine (idle lock inhibitor)
   SUPER + CTRL + N ............ Toggle nightlight
   SUPER + CTRL + Z ............ Zoom in (+1x)
   SUPER + CTRL + ALT + Z ...... Reset zoom (1x)
-  SUPER + / ................... Monitor scaling up (1.0 -> 1.25 -> 1.6 -> 2.0)
+  SUPER + / ................... Monitor scaling up (1.0 -> 1.25 -> 1.6 -> 2.0 -> 3.0 -> 4.0)
   SUPER + ALT + / ............. Monitor scaling down
   SUPER + CTRL + ALT + T ...... Show date & time notification
   SUPER + CTRL + ALT + B ...... Show battery percentage notification
-  SUPER + K ................... This keybindings cheat sheet
+  SUPER + K ................... This keybindings cheat sheet (/ to search)
+  SUPER + SHIFT + K ........... Search shortcuts in Noctalia
 
 MEDIA & HARDWARE KEYS
   XF86AudioRaiseVolume ........ Volume up (+5%) (ALT = 1% precise)
@@ -125,13 +144,10 @@ MEDIA & HARDWARE KEYS
   XF86MonBrightnessUp ......... Brightness up (+5%) (SHIFT = 100%, ALT = 1%)
   XF86MonBrightnessDown ....... Brightness down (-5%) (SHIFT = 1%, ALT = 1%)
   XF86KbdBrightnessUp/Down .... Keyboard backlight brightness
-  XF86KbdLightOnOff ........... Keyboard backlight cycle
+  XF86KbdLightOnOff ........... Toggle keyboard backlight
   XF86AudioPlay / Pause ....... Media Play / Pause
   XF86AudioNext / Prev ........ Media Next / Previous track
 
 ================================================================================
-BACKUP LOCATION: ~/.config-backup-full-2026-09-12.tar.gz
-To rollback:
-  tar xzf ~/.config-backup-full-2026-09-12.tar.gz -C ~
-  hyprctl reload && pkill -x noctalia && noctalia --daemon
+  In the shortcut viewer, use / to search, n for next match and q to quit.
 ================================================================================

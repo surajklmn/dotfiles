@@ -19,30 +19,23 @@ early-exit = ["all"]
 # is equivalent to both
 # early-exit = ["copy", "save", "save-as"]
 # early-exit = true
-# Draw corners of rectangles round if the value is greater than 0 (0 disables rounded corners)
-corner-roundness = 12
 # Select the tool on startup [possible values: pointer, crop, line, arrow, rectangle, text, marker, blur, brush]
 initial-tool = "rectangle"
 # Configure the command to be called on copy, for example `wl-copy`
 copy-command = "wl-copy"
 # Increase or decrease the size of the annotations
 annotation-size-factor = 0.6
-# Filename to use for saving action. Omit to disable saving to file. Might contain format specifiers: https://docs.rs/chrono/latest/chrono/format/strftime/index.html
-# starting with 0.20.0, can contain leading tilde (~) for home directory
-# starting with 0.21.0, save as uses this as initial filename/path when available
-output-filename = "~/Pictures/satty-%Y-%m-%d_%H:%M:%S.png"
+# Ctrl+S saves directly. Include microseconds for rapid captures.
+output-filename = "~/Pictures/Screenshots/Screenshot_%Y-%m-%d_%H-%M-%S-%6f.png"
 # After copying the screenshot, save it to a file as well
 save-after-copy = false
 # Hide toolbars by default
 default-hide-toolbars = false
 # Experimental (since 0.20.0): whether window focus shows/hides toolbars. This does not affect initial state of toolbars, see default-hide-toolbars.
 focus-toggles-toolbars = false
-# Fill shapes by default (since 0.20.0)
-default-fill-shapes = false
-# The primary highlighter to use, the other is accessible by holding CTRL at the start of a highlight [possible values: block, freehand]
-primary-highlighter = "block"
-# Disable notifications
+# Use Satty's native preview for completed copies and saves.
 disable-notifications = false
+notification-thumbnail = "screenshot"
 # Actions to trigger on right click (order is important)
 # [possible values: save-to-clipboard, save-to-file, save-to-file-as, copy-filepath-to-clipboard, exit]
 actions-on-right-click = []
@@ -52,12 +45,6 @@ actions-on-enter = ["save-to-clipboard"]
 # Actions to trigger on Escape key (order is important)
 # [possible values: save-to-clipboard, save-to-file, save-to-file-as, copy-filepath-to-clipboard, exit]
 actions-on-escape = ["exit"]
-# Action to perform when the Enter key is pressed [possible values: save-to-clipboard, save-to-file]
-# Deprecated: use actions-on-enter instead
-action-on-enter = "save-to-clipboard"
-# Right click to copy
-# Deprecated: use actions-on-right-click instead
-right-click-copy = false
 # request no window decoration. Please note that the compositor has the final say in this. At this point. requires xdg-decoration-unstable-v1.
 no-window-decoration = true
 # experimental feature: adjust history size for brush input smoothing (0: disabled, default: 0, try e.g. 5 or 10)
@@ -78,19 +65,24 @@ title = "Satty"
 # experimental feature (0.21.0): set app_id, note this has to match D-Bus well-known name format, otherwise GTK does not accept it.
 app-id = "org.satty.satty"
 
-# Tool selection keyboard shortcuts (since 0.20.0)
+# Preserve the original outline and corner settings in Satty 0.23.
+[style.rectangle]
+fill = false
+corner-radius = 12
+
+# Satty 0.23 maps GTK keys to tools. Keep the existing number row.
 [keybinds]
-pointer = "1"
-crop = "2"
-brush = "3"
-line = "4"
-arrow = "5"
-rectangle = "6"
-ellipse = "7"
-text = "8"
-marker = "9"
-blur = "0"
-highlight = "h"
+"1" = "pointer"
+"2" = "crop"
+"3" = "brush"
+"4" = "line"
+"5" = "arrow"
+"6" = "rectangle"
+"7" = "ellipse"
+"8" = "text"
+"9" = "marker"
+"0" = "blur"
+"h" = "highlight"
 
 # Font to use for text annotations
 [font]

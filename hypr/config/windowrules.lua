@@ -63,8 +63,8 @@ hl.window_rule({
     float = true,
     size = { "max(monitor_w, monitor_h)*0.50", "min(monitor_w, monitor_h)*0.55" },
     move = {
-        "max(20, min(cursor_x - (window_w*0.50), monitor_w - window_w + 20))", -- X axis clamping
-        "max(20, min(cursor_y - 50, monitor_h - window_h + 20))" -- Y axis clamping
+        "max(20, min(cursor_x - (window_w*0.50), monitor_w - window_w - 20))", -- X axis clamping
+        "max(20, min(cursor_y - 50, monitor_h - window_h - 20))" -- Y axis clamping
     },
 })
 
@@ -76,7 +76,7 @@ hl.window_rule({ match = { class = terminals }, opacity = "1.0 override" }) -- O
 hl.window_rule({ match = { class = "^(mpv|org.kde.haruna|.*plex.*|org\\.kde\\.gwenview|.*vlc.*)$" }, opacity = "1.0 override" })
 
 -- Privacy: protect password managers from screen sharing & streaming
-hl.window_rule({ match = { class = "^(1[p|P]assword|Bitwarden|org\\.keepassxc\\.KeePassXC)$" }, no_screen_share = true, float = true })
+hl.window_rule({ match = { class = "^(1[pP]assword|[Bb]itwarden|org\\.keepassxc\\.KeePassXC)$" }, no_screen_share = true, float = true })
 
 -- Prevent screen idle/lock during fullscreen video or gaming
 hl.window_rule({ match = { fullscreen = true }, idle_inhibit = "fullscreen" })

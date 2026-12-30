@@ -2,7 +2,9 @@
 
 require("config.animations")
 require("config.autostart")
-require("config.colors")
+-- Noctalia regenerates the palette when the shell theme changes.
+local loaded, palette = pcall(function() return require("noctalia").colors end)
+require("config.colors")(loaded and palette or nil)
 require("config.decorations")
 require("config.variables")
 require("config.environment")

@@ -48,16 +48,48 @@ hl.bind(mainMod .. " + CONTROL + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle c
 -- Close window
 hl.bind(mainMod .. " + W", hl.dsp.window.close(), { description = "Close window" })
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "Close window" })
-hl.bind("CONTROL + ALT + Delete", hl.dsp.exec_cmd(scriptDir .. "hypr-window-close-all"), { description = "Close all windows" })
+hl.bind("CONTROL + ALT + Delete", hl.dsp.exec_cmd(scriptDir .. "hypr-window-close-all"), { description = "Confirm closing all windows" })
+
+-- Pin existing floats in place. Only tile windows we floated ourselves.
+local function toggle_pop()
+    local win = hl.get_active_window()
+    if not win or not win.monitor then return end
+    local window = hl.dsp.window
+    if win.pinned then
+        hl.dispatch(window.pin({ action = "toggle" }))
+        for _, tag in ipairs(win.tags) do
+            if tag == "pop" then
+                hl.dispatch(window.tag({ tag = "-pop" }))
+                hl.dispatch(window.float({ action = "toggle" }))
+                break
+            end
+        end
+        return
+    end
+    if not win.floating then
+        -- In Hyprland 0.57 monitor.mode gives the scaled, rotated dimensions.
+        local mode = win.monitor.mode
+        hl.dispatch(window.float({ action = "toggle" }))
+        hl.dispatch(window.resize({
+            x = math.min(1300, math.floor(mode.width * 0.92)),
+            y = math.min(900, math.floor(mode.height * 0.86)),
+            relative = false,
+        }))
+        hl.dispatch(window.center({}))
+        hl.dispatch(window.tag({ tag = "+pop" }))
+    end
+    hl.dispatch(window.pin({ action = "toggle" }))
+    hl.dispatch(window.bring_to_top())
+end
 
 -- Float / pseudo / fullscreen / pop / layout
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"), { description = "Toggle window split" })
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Pseudo window" })
 hl.bind(mainMod .. " + T", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle window floating/tiling" })
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }), { description = "Full screen" })
-hl.bind(mainMod .. " + CONTROL + F", hl.dsp.exec_cmd("if [ \"$(hyprctl activewindow -j | jq -r '.fullscreenClient // 0')\" = \"2\" ]; then hyprctl dispatch fullscreenstate 0 0; else hyprctl dispatch fullscreenstate 0 2; fi"), { description = "Tiled full screen" })
+hl.bind(mainMod .. " + CONTROL + F", hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }), { description = "Tiled full screen" })
 hl.bind(mainMod .. " + ALT + F", hl.dsp.window.fullscreen({ mode = "maximized" }), { description = "Full width" })
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(scriptDir .. "hypr-window-pop"), { description = "Pop window out (float & pin toggle)" })
+hl.bind(mainMod .. " + O", toggle_pop, { description = "Pop window out (float & pin toggle)" })
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(scriptDir .. "hypr-workspace-layout-toggle"), { description = "Toggle workspace layout" })
 
 -- Change focus
@@ -148,7 +180,7 @@ hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd(launchPrefix .. BROWSER)
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd(launchPrefix .. FILE_MANAGER), { description = "File manager" })
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(launchPrefix .. FILE_MANAGER), { description = "File manager (user alias)" })
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(launchPrefix .. BROWSER), { description = "Browser" })
-hl.bind(mainMod .. " + SHIFT + ALT + B", hl.dsp.exec_cmd(launchPrefix .. BROWSER .. " --private-window"), { description = "Browser (private)" })
+hl.bind(mainMod .. " + SHIFT + ALT + B", hl.dsp.exec_cmd(launchPrefix .. BROWSER .. " --incognito"), { description = "Browser (private)" })
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(launchPrefix .. EDITOR), { description = "Editor" })
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd(launchPrefix .. BROWSER .. " --new-window https://music.youtube.com"), { description = "Music" })
 hl.bind(mainMod .. " + SHIFT + Y", hl.dsp.exec_cmd(launchPrefix .. BROWSER .. " --new-window https://youtube.com/"), { description = "YouTube" })
@@ -165,15 +197,20 @@ hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(noctCall .. "panel-toggle sessio
 hl.bind("XF86PowerOff", hl.dsp.exec_cmd(noctCall .. "panel-toggle session"), { locked = true, description = "Power menu" })
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(TERMINAL .. " -e less ~/.config/hypr/keybindings.txt"), { description = "Keybindings cheat sheet" })
 
+-- Read-only shortcut search. Never execute the selected text.
+hl.bind(mainMod .. " + SHIFT + K", hl.dsp.exec_cmd(
+    [[grep -E '^  .*\.{2,}' ~/.config/hypr/keybindings.txt | noctalia dmenu -p 'Find shortcut' >/dev/null]]
+), { description = "Search keyboard shortcuts" })
+
 -- Toggles
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.exec_cmd(noctCall .. "bar-toggle"), { description = "Toggle top bar" })
 hl.bind(mainMod .. " + CONTROL + Space", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"), { description = "Background switcher" })
 hl.bind(mainMod .. " + CONTROL + SHIFT + Space", hl.dsp.exec_cmd(noctCall .. "theme-mode-toggle"), { description = "Theme toggle (dark/light)" })
 hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd(scriptDir .. "hypr-window-opacity-toggle"), { description = "Toggle window opacity" })
-hl.bind(mainMod .. " + SHIFT + BackSpace", hl.dsp.exec_cmd(scriptDir .. "hypr-gaps-toggle"), { description = "Toggle window gaps" })
+hl.bind(mainMod .. " + SHIFT + BackSpace", require("config.decorations").toggle_gaps, { description = "Toggle window gaps" })
 
 -- Notifications
-hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd(noctCall .. "notification-clear-active"), { description = "Dismiss last notification" })
+hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd(noctCall .. "notification-clear-active"), { description = "Dismiss active notifications" })
 hl.bind(mainMod .. " + SHIFT + comma", hl.dsp.exec_cmd(noctCall .. "notification-clear-history"), { description = "Dismiss all notifications" })
 hl.bind(mainMod .. " + CONTROL + comma", hl.dsp.exec_cmd(noctCall .. "notification-dnd-toggle"), { description = "Toggle silencing notifications" })
 hl.bind(mainMod .. " + ALT + comma", hl.dsp.exec_cmd(noctCall .. "notification-invoke-latest"), { description = "Invoke last notification" })
@@ -190,6 +227,17 @@ hl.bind(mainMod .. " + CONTROL + ALT + B", hl.dsp.exec_cmd("notify-send 'Battery
 hl.bind("Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"), { description = "Screenshot fullscreen" })
 hl.bind("ALT + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-region"), { description = "Screenshot region" })
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprpicker -a -n"), { description = "Color picker" })
+
+-- Noctalia pipes captures to Satty. Only direct copy overrides that pipe.
+local desktopShot = noctCall .. "screenshot-fullscreen all"
+local copyRegion = noctCall .. "screenshot-region --no-confirm-region --no-annotate"
+    .. " --no-save-to-file --no-copy-to-clipboard --pipe-to-command --pipe-command "
+    .. scriptDir .. "hypr-copy-region"
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(desktopShot), { description = "Annotate all monitors" })
+hl.bind("CONTROL + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-window"), { description = "Annotate active window" })
+hl.bind("CONTROL + SHIFT + Print", hl.dsp.exec_cmd("sleep 3 && " .. desktopShot), { description = "Annotate desktop after 3 seconds" })
+hl.bind("ALT + SHIFT + Print", hl.dsp.exec_cmd(copyRegion), { description = "Copy region without editing" })
+hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd(FILE_MANAGER .. " ~/Pictures/Screenshots"), { description = "Open screenshots folder" })
 
 -- System panels
 hl.bind(mainMod .. " + CONTROL + A", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center audio"), { description = "Audio panel" })
@@ -224,7 +272,7 @@ hl.bind("ALT + XF86AudioLowerVolume", hl.dsp.exec_cmd(noctCall .. "volume-down 1
 -- Keyboard backlight
 hl.bind("XF86KbdBrightnessUp", hl.dsp.exec_cmd(noctCall .. "keyboard-backlight-up"), { locked = true, repeating = true, description = "Keyboard brightness up" })
 hl.bind("XF86KbdBrightnessDown", hl.dsp.exec_cmd(noctCall .. "keyboard-backlight-down"), { locked = true, repeating = true, description = "Keyboard brightness down" })
-hl.bind("XF86KbdLightOnOff", hl.dsp.exec_cmd(noctCall .. "keyboard-backlight-toggle"), { locked = true, description = "Keyboard backlight cycle" })
+hl.bind("XF86KbdLightOnOff", hl.dsp.exec_cmd(noctCall .. "keyboard-backlight-toggle"), { locked = true, description = "Toggle keyboard backlight" })
 
 -- Media playback
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(noctCall .. "media toggle"), { locked = true, description = "Play / Pause" })

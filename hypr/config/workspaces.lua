@@ -1,14 +1,14 @@
--- Workspace rules wiki https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
--- Add your workspace rules here. Increment the workspace number as you go. Do not have duplicate workspaces.
-hl.workspace_rule({ workspace = "name:gaming", monitor = PRIMARY_MONITOR, default = true })
-hl.workspace_rule({ workspace = "1", monitor = MONITOR1, default = true, persistent = true })
-hl.workspace_rule({ workspace = "2", monitor = MONITOR1, default = true, persistent = true })
-hl.workspace_rule({ workspace = "3", monitor = MONITOR1, default = true, persistent = true })
-hl.workspace_rule({ workspace = "4", monitor = MONITOR1, default = true, persistent = true })
-hl.workspace_rule({ workspace = "5", monitor = MONITOR1, default = true, persistent = true })
--- hl.workspace_rule({ workspace = "4", monitor = MONITOR2, default = true, persistent = true })
--- hl.workspace_rule({ workspace = "5", monitor = MONITOR2, default = true, persistent = true })
--- hl.workspace_rule({ workspace = "6", monitor = MONITOR2, default = true, persistent = true })
+-- Keep the gaming destination separate from normal startup workspaces.
+hl.workspace_rule({ workspace = "name:gaming", monitor = PRIMARY_MONITOR })
+for i = 1, NUM_WPM do
+    hl.workspace_rule({
+        workspace = tostring(i),
+        monitor = MONITOR1,
+        -- With automatic outputs let Hyprland assign a unique workspace per screen.
+        default = i == 1 and MONITOR1 ~= "",
+        persistent = true,
+    })
+end
 
 -- Restore toggled workspace layouts if saved
 local p = io.popen("ls " .. (os.getenv("HOME") or "") .. "/.local/state/hypr/workspace-layouts/*.lua 2>/dev/null")
