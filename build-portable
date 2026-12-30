@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Package the last commit only. Never put live browser, recorder or desktop state in a bundle.
+set -euo pipefail
+out=${1:-rose-pine-install.sh}
+[[ "$out" == /* ]] || out=$PWD/$out
+if [[ -e "$out" || -L "$out" ]]; then
+    echo "Choose a new output path. File already exists at $out" >&2
+    exit 1
+fi
+cd "$(dirname "$(realpath "$0")")"
+rev=$(git rev-parse HEAD)
+temp=$(mktemp -d)
+trap 'rm -rf -- "$temp"' EXIT
+git archive --format=tar "$rev" -- README.md INSTALL.md install boot brave defaults fastfetch \
+    nvim hypr satty kitty noctalia alacritty uwsm wallpapers | gzip -n >"$temp/desktop.tar.gz"
+sha=$(sha256sum "$temp/desktop.tar.gz" | cut -d' ' -f1)
+
+cat >"$temp/header" <<'PORTABLE_HEADER'
+#!/usr/bin/env bash
+# CachyOS Rosé Pine snapshot from SOURCE_REV. Profiles live under ~/.local/share.
+# Run as your normal account. --dry-run previews, --packages asks pacman to install dependencies.
+# Existing profiles are kept unless --replace is given. No boot or login manager changes.
+set -euo pipefail
+if (( EUID == 0 )); then echo "Run as the desktop user. The package step requests sudo separately." >&2; exit 2; fi
+command -v python3 >/dev/null && command -v pacman >/dev/null || {
+    echo "This bundle requires CachyOS with Python 3 and pacman." >&2
+    exit 1
+}
+sha=PAYLOAD_SHA
+preview=false
+for argument in "$@"; do
+    case "$argument" in --dry-run|--help|-h) preview=true ;; esac
+done
+dir="$HOME/.local/share/rose-pine-desktop-${sha:0:12}"
+if [[ -e "$dir" || -L "$dir" ]]; then
+    if [[ -L "$dir" || ! -x "$dir/install" || ! -f "$dir/.snapshot" || $(<"$dir/.snapshot") != "$sha" ]]; then
+        echo "The destination already exists and is not this snapshot. Stopping." >&2
+        exit 1
+    fi
+    echo "Reusing $dir"
+    exec "$dir/install" "$@"
+fi
+if "$preview"; then
+    temp=$(mktemp -d)
+else
+    mkdir -p "$HOME/.local/share"
+    temp=$(mktemp -d "$HOME/.local/share/.rose-pine-unpack.XXXXXXXX")
+fi
+trap 'rm -rf -- "$temp"' EXIT
+payload=$(awk '/^__ROSE_PINE_ARCHIVE__$/ {print NR+1; exit}' "$0")
+test -n "$payload"
+tail -n +"$payload" "$0" > "$temp/archive.tar.gz"
+(cd "$temp" && printf '%s  archive.tar.gz\n' "$sha" | sha256sum -c --quiet -)
+mkdir -m 700 "$temp/desktop"
+tar -xzf "$temp/archive.tar.gz" --no-same-owner -C "$temp/desktop"
+if "$preview"; then
+    echo "Preview only. Installation directory would be $dir"
+    "$temp/desktop/install" "$@"
+else
+    echo "$sha" > "$temp/desktop/.snapshot"
+    mv -T -n "$temp/desktop" "$dir"
+    test ! -e "$temp/desktop"
+    echo "Keep this directory for your desktop settings $dir"
+    "$dir/install" "$@"
+fi
+exit 0
+__ROSE_PINE_ARCHIVE__
+PORTABLE_HEADER
+sed -e "s/SOURCE_REV/$rev/" -e "s/PAYLOAD_SHA/$sha/" "$temp/header" >"$temp/installer"
+cat "$temp/desktop.tar.gz" >>"$temp/installer"
+chmod 755 "$temp/installer"
+mv -nT -- "$temp/installer" "$out"
+test ! -e "$temp/installer"
+echo "Created $out from $rev"

@@ -87,6 +87,8 @@ A clean, minimalist **Rosé Pine** desktop setup on **CachyOS / Arch Linux**, po
 
 In Satty, press `Enter` to copy and close, `Ctrl + S` to save and close, or `Escape` to cancel. Screenshots go to `~/Pictures/Screenshots`. Choose video only, desktop audio, microphone or both at each start. Press `Escape` to cancel the menu. H.264 recordings go to `~/Videos/Recordings`. The OCR shortcut keeps images in memory and leaves the clipboard alone when no text is found.
 
+The separate GPU Screen Recorder overlay opens with `Left Alt + Z`. Fresh installations include its recording and replay shortcuts, with all three GPU screenshot keys cleared so Satty handles them. See [the overlay notes](INSTALL.md#gpu-screen-recorder-overlay) for device and shortcut checks.
+
 ---
 
 ## Appearance
@@ -104,7 +106,7 @@ dotfiles/
 ├── alacritty/       # Alacritty and the generated Noctalia palette
 ├── boot/            # Optional Plymouth and Limine theme for CachyOS
 ├── brave/           # Local Rosé Pine browser theme
-├── defaults/        # Initial Dolphin, GTK, Qt, btop and Fish settings
+├── defaults/        # Initial recorder, Dolphin, GTK, Qt, btop and Fish settings
 ├── fastfetch/       # Terminal system information
 ├── hypr/            # Hyprland native Lua configs, window rules, keybinds & scripts
 ├── kitty/           # Kitty terminal emulator configuration
@@ -113,6 +115,7 @@ dotfiles/
 ├── satty/           # Satty screenshot annotation tool config
 ├── uwsm/            # UWSM environment variables & startup flags
 ├── wallpapers/      # Original landscape illustrations
+├── build-portable   # Package the committed desktop for another computer
 ├── install          # User-level installer with preview and rollback
 ├── INSTALL.md       # Comprehensive installation & package restoration guide
 └── README.md        # Rice showcase & reference guide
@@ -132,3 +135,5 @@ cd ~/Projects/dotfiles
 ```
 
 Existing configurations are preserved by default. See [the setup guide](INSTALL.md) for replacing older profiles, installing English OCR on an existing desktop, testing the shortcuts and applying the optional boot theme.
+
+To transfer a committed snapshot without cloning on the other computer, follow [the portable installer instructions](INSTALL.md#portable-snapshot).

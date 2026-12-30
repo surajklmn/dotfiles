@@ -44,6 +44,9 @@ directory = "~/Pictures/Wallpapers"
 transition = [ "fade" ]
 transition_duration = 360.0
 
+    [wallpaper.default]
+    path = "~/Pictures/Wallpapers/Rose-Pine-Moonrise.png"
+
 [lockscreen]
 blurred_desktop = false
 blur_intensity = 0.18

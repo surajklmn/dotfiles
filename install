@@ -22,7 +22,8 @@ WALLPAPERS = {
 PACKAGES = """
 hyprland uwsm noctalia xdg-desktop-portal-gtk xdg-desktop-portal-hyprland xorg-xhost
 pipewire wireplumber jq less python python-gobject libnotify gdk-pixbuf2
-satty wl-clipboard hyprpicker gpu-screen-recorder libayatana-appindicator ffmpeg tesseract tesseract-data-eng
+satty wl-clipboard hyprpicker tesseract tesseract-data-eng
+gpu-screen-recorder gpu-screen-recorder-ui libayatana-appindicator ffmpeg
 kitty alacritty dolphin gnome-text-editor gnome-calculator
 neovim git ripgrep fd gcc make tree-sitter-cli npm unzip
 fish cachyos-fish-config fish-pure-prompt fastfetch btop
@@ -75,6 +76,9 @@ def plan(replace):
         print("Back up and link" if exists else "Link", dst)
         changes[name] = {"link": str(src), "backup": exists}
     for rel, contents in defaults().items():
+        if rel == Path("autostart/gpu-screen-recorder-ui.desktop") and os.path.lexists(CONFIG / "gpu-screen-recorder/config_ui"):
+            # An existing UI config with no autostart entry can be an intentional opt-out.
+            continue
         if not os.path.lexists(CONFIG / rel):
             print("Create", CONFIG / rel)
             changes[str(rel)] = {"contents": contents}
@@ -124,13 +128,15 @@ def apply(changes):
     try:
         for name, item in changes.items():
             path = destination(name)
-            path.parent.mkdir(parents=True, exist_ok=True)
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             if item.get("backup"):
                 path.rename(backup / name)
             if "link" in item:
                 path.symlink_to(item["link"], target_is_directory=name in PROFILES)
             else:
+                # Applications can later add private settings to these files.
                 with path.open("x") as out:
+                    os.fchmod(out.fileno(), 0o600)
                     out.write(item["contents"])
     except (OSError, KeyboardInterrupt):
         restore(backup)
