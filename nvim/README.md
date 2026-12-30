@@ -1,6 +1,6 @@
-# 🌙 Tokyo Night Neovim — Complete Reference Guide
+# 🌙 Rosé Pine Neovim — Complete Reference Guide
 
-A clean, unified, and blazing-fast **Neovim (v0.10+)** configuration built on **[lazy.nvim](https://github.com/folke/lazy.nvim)**, **[mini.nvim](https://github.com/echasnovski/mini.nvim)**, and styled with the **Tokyo Night** color scheme.
+A clean, unified, and blazing-fast **Neovim (v0.10+)** configuration built on **[lazy.nvim](https://github.com/folke/lazy.nvim)**, **[mini.nvim](https://github.com/echasnovski/mini.nvim)**, and styled with a local **Rosé Pine** color scheme. Use `:colorscheme tokyonight-night` to switch for this session or `:colorscheme rose-pine` to return. The palette lives in `colors/rose-pine.lua`.
 
 ---
 
@@ -198,7 +198,7 @@ nvim/
     │   ├── keymaps.lua        # ThePrimeagen & navigation remaps
     │   └── lazy.lua           # lazy.nvim bootstrapper
     └── plugins/
-        ├── tokyonight.lua     # 🎨 Tokyo Night color scheme
+        ├── tokyonight.lua     # 🎨 Optional Tokyo Night fallback
         ├── mini.lua           # 🧩 mini.nvim unified UI & editing suite + UndoTree
         ├── treesitter.lua     # 🌳 AST syntax highlighting (Neovim 0.12 native)
         ├── telescope.lua      # 🔍 Fuzzy finder (files, grep, buffers)

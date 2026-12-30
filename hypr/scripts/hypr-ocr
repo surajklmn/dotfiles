@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Read Noctalia's PNG on stdin. Only a successful OCR result replaces the clipboard."""
+import subprocess
+import sys
+
+
+def notify(message):
+    try:
+        subprocess.run(["notify-send", "-a", "Screen text", "-t", "2500",
+                        "-h", "boolean:transient:true", message], timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        print(message, file=sys.stderr)
+
+
+def main():
+    image = sys.stdin.buffer.read()
+    if not image:
+        return 0
+    if not (image.startswith(b"\x89PNG\r\n\x1a\n") and image.endswith(b"IEND\xae\x42\x60\x82")):
+        notify("Incomplete screenshot")
+        return 1
+    try:
+        result = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng"],
+                                input=image, capture_output=True, timeout=30, check=True)
+    except FileNotFoundError:
+        notify("OCR needs tesseract and tesseract-data-eng")
+        return 1
+    except (OSError, subprocess.SubprocessError):
+        notify("OCR failed. Check the English Tesseract data.")
+        return 1
+    text = result.stdout.strip()
+    if not text:
+        notify("No text found")
+        return 0
+    try:
+        subprocess.run(["wl-copy", "--type", "text/plain;charset=utf-8"],
+                       input=text, check=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        notify("Could not copy text")
+        return 1
+    notify("Text copied")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

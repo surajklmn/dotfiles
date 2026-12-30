@@ -1,7 +1,7 @@
 -- Default applications
 TERMINAL     = "kitty"
 FILE_MANAGER = "dolphin"
-BROWSER      = "brave-origin-nightly"
+BROWSER      = [["${BROWSER:-brave-origin-nightly}"]] -- Selected by uwsm/env
 EDITOR       = "gnome-text-editor --new-window"
 CALCULATOR   = "gnome-calculator"
 

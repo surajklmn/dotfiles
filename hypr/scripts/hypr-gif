@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Convert the end of the newest completed recording, or a selected local clip."""
+import argparse
+from datetime import datetime
+import fcntl
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+FOLDER = Path.home() / "Videos/Recordings"
+FILTER = ("fps=15,scale=w='min(960,iw)':h=-2:flags=lanczos,split[x][y];"
+          "[x]palettegen=stats_mode=diff[p];[y][p]paletteuse=dither=bayer:bayer_scale=3")
+
+
+def notify(title, body=""):
+    try:
+        subprocess.run(["notify-send", "-a", "GIF", "-t", "3000",
+                        "-h", "boolean:transient:true", title, body], timeout=4)
+    except (OSError, subprocess.SubprocessError):
+        print(title, body, file=sys.stderr)
+
+
+def convert(source, seconds):
+    FOLDER.mkdir(parents=True, mode=0o700, exist_ok=True)
+    if not source or not source.is_file() or not source.stat().st_size:
+        notify("No recording found", "Use Super+R to record and stop first.")
+        return 1
+    duration = float(subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", str(source.resolve())], timeout=15))
+    start = max(0.0, duration - seconds)
+    stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S-%f")
+    output = FOLDER / f"Clip_{stamp}.gif"
+    notify("Converting recording", f"Last {min(duration, seconds):.1f} seconds")
+    with tempfile.TemporaryDirectory(dir=FOLDER, prefix=".gif-") as work:
+        tmp = Path(work) / "clip.gif"
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", str(start),
+                        "-i", str(source.resolve()), "-t", str(seconds), "-an",
+                        "-filter_complex", FILTER, "-loop", "0", str(tmp)], check=True)
+        if not tmp.stat().st_size:
+            raise ValueError("Empty GIF")
+        tmp.rename(output)
+    notify("GIF saved in Videos/Recordings", output.name)
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("video", nargs="?", type=Path)
+    parser.add_argument("--seconds", type=int, default=12, help="seconds from the end (1–60)")
+    args = parser.parse_args()
+    if not 1 <= args.seconds <= 60:
+        parser.error("--seconds must be between 1 and 60")
+    os.umask(0o077)
+    try:
+        runtime = Path(os.environ["XDG_RUNTIME_DIR"]) / "hypr-record"
+        runtime.mkdir(mode=0o700, exist_ok=True)
+        with (runtime / "gif.lock").open("a") as gif, (runtime / "lock").open("a") as recording:
+            try:
+                fcntl.flock(gif, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                fcntl.flock(recording, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                notify("Finish the current recording or GIF first")
+                return 1
+            # Release the recorder lock immediately after choosing a completed clip.
+            video = args.video
+            if video is None:
+                video = max(FOLDER.glob("Recording_*.mp4"), key=lambda p: p.stat().st_mtime_ns, default=None)
+            fcntl.flock(recording, fcntl.LOCK_UN)
+            return convert(video, args.seconds)
+    except (OSError, KeyError, ValueError, subprocess.SubprocessError) as error:
+        print(error, file=sys.stderr)
+        notify("GIF conversion failed", "The original recording was kept.")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -23,7 +23,7 @@ require("lazy").setup({
         version = false,
     },
     install = {
-        colorscheme = { "tokyonight-night" },
+        colorscheme = { "rose-pine" },
     },
     checker = {
         enabled = false,

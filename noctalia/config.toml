@@ -30,7 +30,33 @@ spectrum_frame_rate = 30
 [brightness]
 minimum_brightness = 0.01
 
+[battery]
+warning_threshold = 15
+
+[hooks]
+started = [ "~/.config/hypr/scripts/hypr-power" ]
+battery_discharging = [ "~/.config/hypr/scripts/hypr-power" ]
+battery_charging = [ "~/.config/hypr/scripts/hypr-power" ]
+battery_plugged = [ "~/.config/hypr/scripts/hypr-power" ]
+
+[wallpaper]
+directory = "~/Pictures/Wallpapers"
+transition = [ "fade" ]
+transition_duration = 360.0
+
+[lockscreen]
+blurred_desktop = false
+blur_intensity = 0.18
+tint_color = "surface"
+tint_intensity = 0.42
+transition = [ "fade" ]
+transition_duration = 280.0
+
 [notification]
+background_opacity = 0.96
+offset_x = 12
+offset_y = 10
+border_color = "outline_variant"
 follow_focused_output = true
 max_visible = 3
 
@@ -43,7 +69,8 @@ button_borders = false
 card_borders = false
 clipboard_image_action_command = "satty -f -"
 corner_radius_scale = 0.8
-font_family = "CaskaydiaMono Nerd Font"
+font_family = "Adwaita Sans"
+date_format = "%A, %d %B"
 input_borders = true
 launch_apps_as_systemd_services = true
 polkit_agent = true
@@ -57,6 +84,20 @@ settings_show_advanced = true
 
     [shell.greeter_sync]
     auto_sync = true
+
+    [shell.launcher]
+    compact = true
+    width = 650
+    search_position = "top"
+    default_view = "recent"
+    sort_by_usage = true
+
+    [shell.window_switcher]
+    style = "carousel"
+    mru = true
+    show_all_outputs = true
+    show_caption = true
+    show_app_icon = true
 
     [shell.panel]
     borders = true
@@ -127,7 +168,7 @@ source = "builtin"
 wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
-    builtin_ids = [ "gtk3", "gtk4", "kcolorscheme", "qt", "kitty", "alacritty", "hyprland" ]
+    builtin_ids = [ "gtk3", "gtk4", "kcolorscheme", "qt", "kitty", "alacritty", "hyprland", "btop" ]
 
 [widget.battery]
 color = "primary"

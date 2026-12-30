@@ -15,7 +15,7 @@ return {
             vim.keymap.set("n", "<S-Tab>", "<cmd>bprevious<CR>", { desc = "Previous buffer tab" })
             vim.keymap.set("n", "<leader>bc", "<cmd>bdelete<CR>", { desc = "Close active buffer" })
 
-            -- 3. Statusline (Tokyo Night styled status bar)
+            -- 3. Statusline (colors follow the active theme)
             require("mini.statusline").setup({
                 use_icons = true,
                 set_vim_settings = false,

@@ -98,6 +98,9 @@ hl.bind(mainMod .. " + Right", hl.dsp.focus({ direction = "r" }), { description 
 hl.bind(mainMod .. " + Up", hl.dsp.focus({ direction = "u" }), { description = "Focus on above window" })
 hl.bind(mainMod .. " + Down", hl.dsp.focus({ direction = "d" }), { description = "Focus on below window" })
 
+-- Open a visual overview without replacing instant Alt+Tab cycling.
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(noctCall .. "window-switcher all"), { description = "Visual window switcher" })
+
 -- Cycle windows
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next(), { description = "Focus on next window" })
 hl.bind("ALT + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }), { description = "Focus on previous window" })
@@ -228,16 +231,22 @@ hl.bind("Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"), { descrip
 hl.bind("ALT + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-region"), { description = "Screenshot region" })
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hyprpicker -a -n"), { description = "Color picker" })
 
--- Noctalia pipes captures to Satty. Only direct copy overrides that pipe.
+-- Keep Satty as the default. Direct copy and OCR use a private PNG pipe.
 local desktopShot = noctCall .. "screenshot-fullscreen all"
-local copyRegion = noctCall .. "screenshot-region --no-confirm-region --no-annotate"
-    .. " --no-save-to-file --no-copy-to-clipboard --pipe-to-command --pipe-command "
-    .. scriptDir .. "hypr-copy-region"
+local function regionPipe(helper)
+    return noctCall .. "screenshot-region --no-confirm-region --no-annotate"
+        .. " --no-save-to-file --no-copy-to-clipboard --pipe-to-command --pipe-command "
+        .. scriptDir .. helper
+end
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd(desktopShot), { description = "Annotate all monitors" })
 hl.bind("CONTROL + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-window"), { description = "Annotate active window" })
 hl.bind("CONTROL + SHIFT + Print", hl.dsp.exec_cmd("sleep 3 && " .. desktopShot), { description = "Annotate desktop after 3 seconds" })
-hl.bind("ALT + SHIFT + Print", hl.dsp.exec_cmd(copyRegion), { description = "Copy region without editing" })
+hl.bind("ALT + SHIFT + Print", hl.dsp.exec_cmd(regionPipe("hypr-copy-region")), { description = "Copy region without editing" })
 hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd(FILE_MANAGER .. " ~/Pictures/Screenshots"), { description = "Open screenshots folder" })
+hl.bind(mainMod .. " + CONTROL + Print", hl.dsp.exec_cmd(regionPipe("hypr-ocr")), { description = "Copy English text from region" })
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(scriptDir .. "hypr-record"), { description = "Start or stop silent monitor recording" })
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(scriptDir .. "hypr-gif"), { description = "Make GIF from last recording" })
+hl.bind(mainMod .. " + CONTROL + R", hl.dsp.exec_cmd(FILE_MANAGER .. " ~/Videos/Recordings"), { description = "Open recordings folder" })
 
 -- System panels
 hl.bind(mainMod .. " + CONTROL + A", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center audio"), { description = "Audio panel" })

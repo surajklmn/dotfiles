@@ -1,0 +1,164 @@
+#!/usr/bin/python3 -I
+"""Link the desktop profile as the current user. Elevated package installation is opt-in."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+HOME = Path.home()
+CONFIG = HOME / ".config"
+STATE = HOME / ".local/state/dotfiles"
+PROFILES = "alacritty fastfetch hypr kitty noctalia nvim satty uwsm".split()
+WALLPAPERS = {
+    f"Pictures/Wallpapers/Rose-Pine-{src.name}": src
+    for src in [ROOT / "brave/rose-pine/Tidal.png", *sorted((ROOT / "wallpapers").glob("*.png"))]
+}
+PACKAGES = """
+hyprland uwsm noctalia xdg-desktop-portal-gtk xdg-desktop-portal-hyprland xorg-xhost
+pipewire wireplumber jq less python python-gobject libnotify gdk-pixbuf2
+satty wl-clipboard hyprpicker gpu-screen-recorder libayatana-appindicator ffmpeg tesseract tesseract-data-eng
+kitty alacritty dolphin gnome-text-editor gnome-calculator
+neovim git ripgrep fd gcc make tree-sitter-cli npm unzip
+fish cachyos-fish-config fish-pure-prompt fastfetch btop
+qt6ct breeze-icons adw-gtk-theme adwaita-fonts ttf-cascadia-mono-nerd
+ttf-space-mono-nerd bibata-cursor-theme
+""".split()
+
+
+def packages(install, dry):
+    wanted = PACKAGES.copy()
+    if not shutil.which("brave-origin-nightly") and not shutil.which("brave"):
+        wanted.append("brave-bin")
+    if (HOME / ".local/share/icons/Bibata-Modern-Ice/cursors").is_dir():
+        wanted.remove("bibata-cursor-theme")
+    installed = set(subprocess.check_output(["pacman", "-Qq"], text=True).splitlines())
+    conflicts = {"tlp", "tuned", "tuned-ppd", "auto-cpufreq", "system76-power"}
+    if any(Path("/sys/class/power_supply").glob("BAT*")) and not installed & conflicts:
+        wanted.append("power-profiles-daemon")
+    missing = [pkg for pkg in wanted if pkg not in installed]
+    if missing:
+        print("Missing packages:", " ".join(missing), flush=True)
+        if install and not dry:
+            subprocess.run(["sudo", "pacman", "-S", "--needed", *missing], check=True)
+
+
+def defaults():
+    base = ROOT / "defaults"
+    return {path.relative_to(base): path.read_text().replace("@CONFIG@", str(CONFIG))
+            for path in sorted(base.rglob("*")) if path.is_file()}
+
+
+def destination(name):
+    return (HOME if name in WALLPAPERS else CONFIG) / name
+
+
+def plan(replace):
+    changes = {}
+    for name in PROFILES:
+        src, dst = ROOT / name, CONFIG / name
+        if not src.is_dir():
+            raise RuntimeError(f"Missing profile {src}")
+        if dst.is_symlink() and dst.resolve() == src:
+            continue
+        exists = os.path.lexists(dst)
+        if exists and not replace:
+            print("Keeping existing", dst)
+            continue
+        if CONFIG.resolve().is_relative_to(src) or ROOT.is_relative_to(dst.absolute()):
+            raise RuntimeError(f"Refusing a recursive link at {dst}")
+        print("Back up and link" if exists else "Link", dst)
+        changes[name] = {"link": str(src), "backup": exists}
+    for rel, contents in defaults().items():
+        if not os.path.lexists(CONFIG / rel):
+            print("Create", CONFIG / rel)
+            changes[str(rel)] = {"contents": contents}
+    for name, image in WALLPAPERS.items():
+        if not os.path.lexists(destination(name)):
+            print("Link", destination(name))
+            changes[name] = {"link": str(image)}
+    return changes
+
+
+def restore(backup, dry=False):
+    manifest = json.loads((backup / "manifest.json").read_text())
+    if manifest["home"] != str(HOME):
+        raise RuntimeError("Backup belongs to another home directory")
+    allowed = set(PROFILES) | set(WALLPAPERS) | {str(path) for path in defaults()}
+    for name, item in reversed(manifest["changes"].items()):
+        if name not in allowed:
+            raise RuntimeError(f"Unexpected configuration path {name}")
+        path, saved = destination(name), backup / name
+        if os.path.lexists(path):
+            ours = (path.is_symlink() and os.readlink(path) == item.get("link")) or (
+                "contents" in item and not path.is_symlink() and path.is_file()
+                and path.read_bytes() == item["contents"].encode())
+            if not ours or (item.get("backup") and not os.path.lexists(saved)):
+                print("Keeping changed or already restored", path)
+                continue
+            print("Unlink", path)
+            if not dry:
+                path.unlink()
+        if item.get("backup") and os.path.lexists(saved):
+            print("Restore", path)
+            if not dry:
+                saved.rename(path)
+
+
+def apply(changes):
+    for folder in ("Pictures/Screenshots", "Videos/Recordings"):
+        (HOME / folder).mkdir(mode=0o700, parents=True, exist_ok=True)
+    if not changes:
+        print("Profiles already configured or preserved.")
+        return
+    STATE.mkdir(parents=True, mode=0o700, exist_ok=True)
+    backup = Path(tempfile.mkdtemp(prefix="install-", dir=STATE))
+    manifest = {"home": str(HOME), "changes": changes}
+    (backup / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    print("Undo this run with", shlex.join([str(ROOT / "install"), "--restore", str(backup)]))
+    try:
+        for name, item in changes.items():
+            path = destination(name)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if item.get("backup"):
+                path.rename(backup / name)
+            if "link" in item:
+                path.symlink_to(item["link"], target_is_directory=name in PROFILES)
+            else:
+                with path.open("x") as out:
+                    out.write(item["contents"])
+    except (OSError, KeyboardInterrupt):
+        restore(backup)
+        raise
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true", help="show changes without writing")
+    parser.add_argument("--packages", action="store_true", help="ask pacman to install missing packages")
+    parser.add_argument("--replace", action="store_true", help="back up and replace conflicting profile directories")
+    parser.add_argument("--restore", type=Path, metavar="BACKUP", help="undo one install from its backup")
+    args = parser.parse_args()
+    if os.geteuid() == 0:
+        parser.error("Run as the desktop user. Only pacman needs sudo.")
+    if args.restore:
+        if args.packages or args.replace:
+            parser.error("--restore cannot be combined with --packages or --replace")
+        restore(args.restore, args.dry_run)
+    else:
+        changes = plan(args.replace)
+        packages(args.packages, args.dry_run)
+        if not args.dry_run:
+            apply(changes)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (RuntimeError, OSError, subprocess.CalledProcessError) as exc:
+        sys.exit(str(exc))

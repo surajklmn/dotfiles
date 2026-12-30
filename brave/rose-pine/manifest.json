@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Rosé Pine • Tidal",
+  "version": "1.0.0",
+  "description": "A deep plum frame, rose accents and a layered paper landscape for the new tab page.",
+  "theme": {
+    "colors": {
+      "frame": [25, 23, 36],
+      "frame_inactive": [31, 29, 46],
+      "toolbar": [38, 35, 58],
+      "toolbar_text": [224, 222, 244],
+      "toolbar_button_icon": [235, 188, 186],
+      "tab_text": [235, 188, 186],
+      "tab_background_text": [196, 167, 231],
+      "tab_background_text_inactive": [170, 162, 193],
+      "bookmark_text": [224, 222, 244],
+      "omnibox_background": [25, 23, 36],
+      "omnibox_text": [224, 222, 244],
+      "ntp_background": [25, 23, 36],
+      "ntp_text": [224, 222, 244],
+      "ntp_link": [156, 207, 216],
+      "ntp_header": [235, 188, 186]
+    },
+    "images": {
+      "theme_ntp_background": "Tidal.png"
+    },
+    "properties": {
+      "ntp_background_alignment": "center bottom",
+      "ntp_background_repeat": "no-repeat",
+      "ntp_logo_alternate": 1
+    }
+  }
+}

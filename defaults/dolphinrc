@@ -1,0 +1,19 @@
+[UiSettings]
+ColorScheme=noctalia
+
+[IconsMode]
+IconSize=48
+PreviewSize=80
+TextWidthIndex=2
+MaximumTextLines=2
+CompactSpacing=false
+
+[DetailsMode]
+IconSize=22
+PreviewSize=32
+LeftPadding=12
+RightPadding=12
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22

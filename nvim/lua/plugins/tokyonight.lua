@@ -1,7 +1,6 @@
 return {
     "folke/tokyonight.nvim",
-    lazy = false,
-    priority = 1000,
+    lazy = true,
     opts = {
         style = "night",
         transparent = false,
@@ -10,8 +9,4 @@ return {
             floats = "dark",
         },
     },
-    config = function(_, opts)
-        require("tokyonight").setup(opts)
-        vim.cmd.colorscheme("tokyonight-night")
-    end,
 }

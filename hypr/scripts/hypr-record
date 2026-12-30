@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Toggle a silent MP4 of the monitor focused at the start of recording."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+import threading
+from datetime import datetime
+
+DESTINATION = Path.home() / "Videos/Recordings"
+FPS = 60
+
+
+def notify(title, body=""):
+    try:
+        subprocess.run(["notify-send", "-a", "Screen recorder", "-t", "2500",
+                        "-h", "boolean:transient:true", title, body], timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        print(title, body, file=sys.stderr)
+
+
+def focused_monitor():
+    data = subprocess.check_output(["hyprctl", "-j", "monitors"], timeout=3)
+    for monitor in json.loads(data):
+        if monitor.get("focused"):
+            return monitor["name"]
+    raise RuntimeError("No focused monitor")
+
+
+def wait_with_indicator(recorder, control, monitor):
+    """Publish a tray item only during capture. The hotkey also works without a tray."""
+    try:
+        import gi
+        gi.require_version("Gtk", "3.0")
+        gi.require_version("AyatanaAppIndicator3", "0.1")
+        from gi.repository import AyatanaAppIndicator3 as App, GLib, Gtk
+        if not Gtk.init_check([])[0]:
+            return recorder.wait()
+        icons = Path(__file__).resolve().parent.parent / "icons"
+        item = App.Indicator.new_with_path("hypr-record", "rose-pine-recording",
+                                          App.IndicatorCategory.APPLICATION_STATUS, str(icons))
+        item.set_title(f"Recording {monitor} without audio")
+        menu = Gtk.Menu()
+        stop = Gtk.MenuItem(label=f"Stop and save  ·  {monitor}")
+        stop.connect("activate", lambda *_: subprocess.Popen([*control, "stop"],
+                                                              stdout=subprocess.DEVNULL))
+        menu.append(stop)
+        menu.show_all()
+        item.set_menu(menu)
+        item.set_status(App.IndicatorStatus.ACTIVE)
+        loop = GLib.MainLoop()
+
+        def finished():
+            recorder.wait()
+            GLib.idle_add(loop.quit)
+
+        threading.Thread(target=finished, daemon=True).start()
+        loop.run()
+        item.set_status(App.IndicatorStatus.PASSIVE)
+    except Exception as error:
+        # An unavailable display or tray must never stop a capture.
+        print("Tray unavailable:", error, file=sys.stderr)
+    return recorder.wait()
+
+
+def toggle(runtime):
+    control = ["gsr-cli", "-ipc", str(runtime / "recorder.sock")]
+
+    def running():
+        return subprocess.run([*control, "status"], capture_output=True, timeout=3).returncode == 0
+
+    # Only this shortcut's private socket can be stopped. Keep the lock until
+    # the first invocation has finished checking the saved file.
+    with (runtime / "lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            busy = False
+        except BlockingIOError:
+            busy = True
+        if running():
+            subprocess.run([*control, "stop"], check=True, timeout=60, stdout=subprocess.DEVNULL)
+            return 0
+        if busy:
+            return 0
+
+        monitor = focused_monitor()
+        DESTINATION.mkdir(parents=True, exist_ok=True, mode=0o700)
+        output = DESTINATION / datetime.now().strftime("Recording_%Y-%m-%d_%H-%M-%S-%f.mp4")
+        # Omitting -a keeps both the microphone and desktop audio out.
+        command = ["gpu-screen-recorder", "-w", monitor, "-f", str(FPS), "-k", "h264",
+                   "-fallback-cpu-encoding", "yes", *control[1:], "-o", str(output)]
+        with subprocess.Popen(command) as recorder:
+            # Never leave an unannounced recording running without a usable stop control.
+            try:
+                deadline = time.monotonic() + 10
+                while recorder.poll() is None:
+                    if running():
+                        notify("Recording " + monitor + " without audio", "Super+R to stop")
+                        break
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError("Recorder control did not start")
+                    time.sleep(0.15)
+            except (OSError, RuntimeError, subprocess.SubprocessError):
+                recorder.send_signal(signal.SIGINT)
+                try:
+                    recorder.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    recorder.kill()
+                raise
+            code = wait_with_indicator(recorder, control, monitor) if recorder.poll() is None else recorder.returncode
+
+        if not output.exists() or output.stat().st_size == 0:
+            output.unlink(missing_ok=True)
+            notify("Recording failed", "Check GPU Screen Recorder and monitor access.")
+            return 1
+        # Keep any nonempty partial recording for recovery.
+        streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type",
+                                  "-of", "csv=p=0", str(output)], capture_output=True, timeout=15)
+        if code or streams.returncode or streams.stdout.strip() != b"video":
+            notify("Check recording in Videos/Recordings", output.name)
+            return 1
+        notify("Saved to Videos/Recordings", output.name)
+        return 0
+
+
+def main():
+    os.umask(0o077)
+    try:
+        runtime = Path(os.environ["XDG_RUNTIME_DIR"]) / "hypr-record"
+        runtime.mkdir(mode=0o700, exist_ok=True)
+        return toggle(runtime)
+    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
+        print(error, file=sys.stderr)
+        notify("Recorder error", "Check the recorder status before trying again.")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

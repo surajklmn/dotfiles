@@ -1,19 +1,20 @@
-# 🌌 Dotfiles — Tokyo Night Hyprland Rice
+# 🌌 Dotfiles — Rosé Pine for Hyprland and Noctalia
 
 
 <p align="center">
-  <img src="preview.png" alt="Desktop Rice Preview" width="100%" />
+  <img src="wallpapers/Moonrise.png" alt="Moonrise over a mountain ridge in Rosé Pine colors" width="100%" />
+  <br /><em>Moonrise · one of the three included wallpapers</em>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/OS-CachyOS%20%2F%20Arch%20Linux-04a5e5?style=for-the-badge&logo=archlinux&logoColor=white" alt="OS" />
   <img src="https://img.shields.io/badge/WM-Hyprland-00c8b3?style=for-the-badge&logo=hyprland&logoColor=white" alt="Hyprland" />
   <img src="https://img.shields.io/badge/Bar-Noctalia-7aa2f7?style=for-the-badge" alt="Noctalia" />
-  <img src="https://img.shields.io/badge/Theme-Tokyo%20Night-1a1b26?style=for-the-badge" alt="Tokyo Night" />
+  <img src="https://img.shields.io/badge/Theme-Ros%C3%A9%20Pine-191724?style=for-the-badge" alt="Rosé Pine" />
   <img src="https://img.shields.io/badge/Terminal-Kitty%20%2F%20Alacritty-bb9af7?style=for-the-badge" alt="Terminal" />
 </p>
 
-A clean, minimalist **Tokyo Night** desktop setup on **CachyOS / Arch Linux**, powered by **Hyprland** (configured in native Lua), **Noctalia** shell, and **UWSM** session manager.
+A clean, minimalist **Rosé Pine** desktop setup on **CachyOS / Arch Linux**, powered by **Hyprland** (configured in native Lua), **Noctalia** shell, and **UWSM** session manager.
 
 ---
 
@@ -25,11 +26,11 @@ A clean, minimalist **Tokyo Night** desktop setup on **CachyOS / Arch Linux**, p
 | **Compositor** | [Hyprland](https://hyprland.org) | Modern Wayland compositor configured with native Lua |
 | **Session Manager** | [UWSM](https://github.com/Vladimir-csp/uwsm) | Clean systemd-managed Wayland session |
 | **Status Bar & Shell** | [Noctalia](https://github.com/noctalia-dev/noctalia) | Widgets, application launcher, notifications & volume/battery capsules |
-| **Terminal** | [Kitty](https://sw.kovidgoyal.net/kitty/) / [Alacritty](https://alacritty.org) | Tokyo Night color scheme with transparency and custom fonts |
-| **Editor** | [Neovim](https://neovim.io/) | Fast, modular Lua setup powered by lazy.nvim |
+| **Terminal** | [Kitty](https://sw.kovidgoyal.net/kitty/) / [Alacritty](https://alacritty.org) | Noctalia palette with CaskaydiaMono Nerd Font |
+| **Editor** | [Neovim](https://neovim.io/) | Local Rosé Pine theme with an optional Tokyo Night fallback |
 | **Screenshot Tool** | [Satty](https://github.com/gabm/satty) | On-screen annotation and screenshot utility |
-| **Font** | CaskaydiaMono Nerd Font | Crisp ligatures and terminal glyphs |
-| **Wallpaper** | [Astronaut Artwork](https://www.wallpaperflare.com/astronaut-space-black-background-artwork-wallpaper-gjfku) | Minimalist space artwork via WallpaperFlare |
+| **Fonts** | Adwaita Sans and CaskaydiaMono Nerd Font | Shell text and terminal glyphs |
+| **Wallpaper** | Noctalia wallpaper picker | Choose a local image with `Super + Ctrl + Space` |
 
 ---
 
@@ -43,10 +44,14 @@ A clean, minimalist **Tokyo Night** desktop setup on **CachyOS / Arch Linux**, p
 | `Super + Return` | Open Terminal (`kitty` / `alacritty`) |
 | `Super + Space` | Open Application Launcher (Noctalia) |
 | `Super + E` | Open File Manager (`dolphin`) |
-| `Super + Shift + Return` | Open Web Browser (`firefox`) |
-| `Super + Shift + N` | Open Code Editor (`nvim`) |
+| `Super + Shift + Return` | Open Web Browser (`brave-origin-nightly`) |
+| `Super + Shift + N` | Open GNOME Text Editor |
 | `Super + Escape` | Open Power & Session Menu |
 | `Super + K` | Show Keybindings Cheat Sheet |
+| `Super + Shift + K` | Search shortcuts |
+| `Super + A` | Browse window previews in Noctalia |
+| `Alt + Tab` / `Alt + Shift + Tab` | Cycle windows immediately |
+| `Super + Ctrl + L` | Lock the desktop |
 
 ### Window Management
 | Shortcut | Action |
@@ -56,7 +61,7 @@ A clean, minimalist **Tokyo Night** desktop setup on **CachyOS / Arch Linux**, p
 | `Super + F` | Toggle Fullscreen |
 | `Super + J` | Toggle Window Split Direction |
 | `Super + O` | Pop Window Out (Float & Pin) |
-| `Ctrl + Alt + Delete` | Close All Windows |
+| `Ctrl + Alt + Delete` | Confirm closing all windows |
 
 ### Utilities & Toggles
 | Shortcut | Action |
@@ -67,24 +72,48 @@ A clean, minimalist **Tokyo Night** desktop setup on **CachyOS / Arch Linux**, p
 | `Super + Ctrl + Space` | Open Wallpaper Switcher |
 | `Super + Shift + Backspace` | Toggle Window Gaps |
 | `Super + Backspace` | Toggle Window Opacity |
-| `Print` | Fullscreen Screenshot |
+| `Print` | Focused monitor in Satty |
+| `Shift + Print` | All monitors in Satty |
+| `Ctrl + Print` | Active window in Satty |
+| `Ctrl + Shift + Print` | All monitors after three seconds |
+| `Alt + Shift + Print` | Copy a region directly |
+| `Super + Shift + Print` | Open the screenshots folder |
 | `Alt + Print` | Region Screenshot |
 | `Super + Print` | Color Picker (`hyprpicker`) |
+| `Super + Ctrl + Print` | Select a region and copy English text with Tesseract |
+| `Super + R` | Start or stop recording the focused display without audio |
+| `Super + Shift + R` | Convert the last 12 seconds of the newest recording to GIF |
+| `Super + Ctrl + R` | Open the recordings folder |
+
+In Satty, press `Enter` to copy and close, `Ctrl + S` to save and close, or `Escape` to cancel. Screenshots go to `~/Pictures/Screenshots`. Silent H.264 recordings go to `~/Videos/Recordings`. The OCR shortcut keeps images in memory and leaves the clipboard alone when no text is found.
 
 ---
+
+## Appearance
+
+The [wallpaper collection](wallpapers/README.md) includes Moonrise, Night Train and Tidal. Press `Super + Ctrl + Space` to choose one. The matching [local Brave theme](brave/rose-pine) uses Tidal on compatible new tab pages. See [installation and removal](INSTALL.md#brave-and-wallpapers) for browser-specific steps.
+
+Noctalia supplies the colors for Hyprland, Kitty, Alacritty, GTK, Qt and btop. Select a built-in palette in Noctalia Settings or run `noctalia msg color-scheme-set builtin "Rosé Pine"`. The wallpaper stays independent of the palette.
+
+Noctalia Greeter can sync the wallpaper, font and colors when installed. The lock screen uses a short fade. Clock placement and login widget geometry are saved per display in Noctalia’s local settings. Use `noctalia msg lockscreen-widgets-edit` to adjust them while unlocked.
 
 ## 📂 Repository Structure
 
 ```text
 dotfiles/
-├── alacritty/       # Alacritty terminal configuration & Tokyo Night theme
+├── alacritty/       # Alacritty and the generated Noctalia palette
+├── boot/            # Optional Plymouth and Limine theme for CachyOS
+├── brave/           # Local Rosé Pine browser theme
+├── defaults/        # Initial Dolphin, GTK, Qt, btop and Fish settings
+├── fastfetch/       # Terminal system information
 ├── hypr/            # Hyprland native Lua configs, window rules, keybinds & scripts
 ├── kitty/           # Kitty terminal emulator configuration
 ├── noctalia/        # Noctalia status bar, launcher widgets & appearance
 ├── nvim/            # Neovim configuration (Lazy.nvim setup)
 ├── satty/           # Satty screenshot annotation tool config
 ├── uwsm/            # UWSM environment variables & startup flags
-├── preview.png      # Desktop showcase screenshot
+├── wallpapers/      # Original landscape illustrations
+├── install          # User-level installer with preview and rollback
 ├── INSTALL.md       # Comprehensive installation & package restoration guide
 └── README.md        # Rice showcase & reference guide
 ```
@@ -93,18 +122,13 @@ dotfiles/
 
 ## 🚀 Quick Setup
 
-1. **Clone the repository**:
-   ```bash
-   git clone git@github.com:surajklmn/dotfiles.git ~/Projects/dotfiles
-   cd ~/Projects/dotfiles
-   ```
+On a fresh CachyOS desktop with Git and Python installed, run
 
-2. **Symlink configs to `~/.config/`**:
-   ```bash
-   for app in alacritty hypr kitty noctalia satty uwsm; do
-       ln -sf ~/Projects/dotfiles/"$app" ~/.config/"$app"
-   done
-   ```
+```bash
+git clone https://github.com/surajklmn/dotfiles.git ~/Projects/dotfiles
+cd ~/Projects/dotfiles
+./install --dry-run --packages
+./install --packages
+```
 
-3. **Install dependencies**:
-   See [`INSTALL.md`](INSTALL.md) for full package lists, font configurations, and machine-specific tweaks.
+Existing configurations are preserved by default. See [the setup guide](INSTALL.md) for replacing older profiles, installing English OCR on an existing desktop, testing the shortcuts and applying the optional boot theme.

@@ -16,6 +16,7 @@ WINDOW MANAGEMENT
   SUPER + L ................... Toggle workspace layout (dwindle / scrolling)
 
 FOCUS & NAVIGATION
+  SUPER + A ................... Visual window switcher (Enter to focus, Esc to close)
   SUPER + Arrows .............. Focus window in direction
   SUPER + SHIFT + Arrows ...... Swap window in direction
   ALT + Tab ................... Cycle to next window (brings to top)
@@ -102,6 +103,10 @@ SCREENSHOTS
   ALT + SHIFT + Print ......... Copy region directly, no editor or file
   SUPER + Print ............... Color picker (hyprpicker)
   SUPER + SHIFT + Print ....... Open ~/Pictures/Screenshots
+  SUPER + CTRL + Print ........ Copy English text from a region (OCR)
+  SUPER + R ................... Start/stop silent recording of focused monitor
+  SUPER + SHIFT + R ........... Make a GIF from the last 12 seconds
+  SUPER + CTRL + R ............ Open ~/Videos/Recordings
   SUPER + CTRL + V ............ Clipboard history, including copied images
 
 SATTY

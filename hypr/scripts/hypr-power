@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Apply one profile on login or a battery transition. Manual choices last until the next event.
+set -eu
+command -v powerprofilesctl >/dev/null || exit 0
+for supply in /sys/class/power_supply/*; do
+    [[ -r "$supply/type" && -r "$supply/status" ]] || continue
+    [[ $(<"$supply/type") == Battery ]] || continue
+    [[ ! -r "$supply/scope" || $(<"$supply/scope") != Device ]] || continue
+    case $(<"$supply/status") in
+        Discharging) target=power-saver ;;
+        Charging|Full|"Not charging") target=balanced ;;
+        *) continue ;;
+    esac
+    current=$(powerprofilesctl get) || exit 1
+    if [[ "$current" != "$target" ]]; then
+        powerprofilesctl set "$target"
+    fi
+    exit 0
+done
